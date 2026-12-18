@@ -3,11 +3,11 @@ import { BRAND, CHAIN, DOMAIN_LIVE, hasGithub } from "@/config/brand";
 import { ledgerSentence } from "@/config/contracts";
 
 /** Share image version: bump when src/app/opengraph-image.jpg changes. */
-export const OG_V = "f6128c1b";
+export const OG_V = "33ef19ad";
 export const OG_ALT = `${BRAND.name}: a daily holder census of every official stock token on ${CHAIN.name}, counted from Transfer events.`;
 
 export const HOME_TITLE = `${BRAND.name} | Who holds the stock tokens on ${CHAIN.name}`;
-export const HOME_DESCRIPTION = `How many addresses hold each stock token on ${CHAIN.name}, and how concentrated are they? ${BRAND.name} counts every holder, every day, from Transfer events, splits each token between wallets, pools, lending and other contracts, and publishes each day as one Merkle root anyone can check. ${ledgerSentence()}`;
+export const HOME_DESCRIPTION = `How many addresses hold each stock token on ${CHAIN.name}, and how concentrated are they? ${BRAND.name} counts them from Transfer events, for the tokens whose full history has been read, splits each token between wallets, pools, lending and other contracts, and hashes each counted day into one Merkle root. ${ledgerSentence()}`;
 
 export function pageMeta({ path, title, description, noindex = false }: { path: string; title: string; description: string; noindex?: boolean }): Metadata {
   const url = `${BRAND.url}${path === "/" ? "" : path}`;

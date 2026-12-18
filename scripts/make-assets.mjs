@@ -106,8 +106,8 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <text x="175" y="132" font-family="${sans}" font-size="44" font-weight="700" fill="#ffffff">holldora</text>
   <text x="80" y="290" font-family="${sans}" font-size="48" font-weight="700" fill="#ffffff">Who holds the stock</text>
   <text x="80" y="352" font-family="${sans}" font-size="48" font-weight="700" fill="#ffffff">tokens on Robinhood Chain?</text>
-  <text x="80" y="430" font-family="${sans}" font-size="25" fill="#d6dccf">Every holder, every day, from transfer events.</text>
-  <text x="80" y="548" font-family="Menlo, monospace" font-size="21" fill="#ccff00">holders · top 10 · pools · lending · one root per day</text>
+  <text x="80" y="430" font-family="${sans}" font-size="25" fill="#d6dccf">Counted from Transfer events, token by token.</text>
+  <text x="80" y="548" font-family="Menlo, monospace" font-size="21" fill="#ccff00">holders · top 10 · pools · lending · day files</text>
 </svg>`;
 const ogMark = await sharp(p("public/brand/holldora-mark.webp")).resize(76, 76, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
 await sharp(Buffer.from(og)).composite([{ input: ogMark, left: 80, top: 79 }]).jpeg({ quality: 88 }).toFile(p("src/app/opengraph-image.jpg"));
