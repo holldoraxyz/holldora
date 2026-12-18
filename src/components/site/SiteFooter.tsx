@@ -66,7 +66,7 @@ export function SiteFooter() {
             ) : null}
           </div>
           <div className="mt-4 max-w-[360px]">
-            <CaPill testid="footer-ca" />
+            <CaPill testid="footer-ca" stacked />
           </div>
           <p className="mt-4 text-[11.5px] leading-relaxed text-faint">
             Data, not advice. A holder is an address with a balance: one person can control many addresses, and one address
