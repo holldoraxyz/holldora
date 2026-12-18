@@ -70,7 +70,7 @@ export default function Home() {
       {/* 2 STRIP */}
       <section className="hd-section !py-12 text-center" data-testid="strip">
         <div className="hd-wrap">
-          <h2 className="text-[18.7px] font-bold">Counted every day</h2>
+          <h2 className="text-[18.7px] font-bold">Official tokens only</h2>
           <p className="mt-2 text-[14px] text-subtle">
             {tickers.length
               ? `${day ? day.tokens.length : STOCKS.length} official stock tokens, recognised by Robinhood's factory and proxy code, never by ticker.`
@@ -95,7 +95,7 @@ export default function Home() {
           <div className="mx-auto mt-10 grid max-w-[1090px] grid-cols-1 gap-6 md:grid-cols-2">
             <article className="hd-card hd-reveal flex flex-col">
               <span className="hd-chip">Board</span>
-              <h3 className="hd-h3 mt-4">Every stock token, ranked</h3>
+              <h3 className="hd-h3 mt-4">Counted stock tokens, ranked</h3>
               <p className="hd-p mt-2 text-soft">Holder count, change since yesterday and last week, top-10 share, and how much sits in pools and lending.</p>
               <div className="mt-4 flex gap-3">
                 <Link href="/board" className="hd-btn">
@@ -128,9 +128,9 @@ export default function Home() {
             </article>
             <article className="hd-card hd-reveal flex flex-col">
               <span className="hd-chip teal">Day ledger</span>
-              <h3 className="hd-h3 mt-4">One root per day, on chain</h3>
+              <h3 className="hd-h3 mt-4">One root per counted day</h3>
               <p className="hd-p mt-2 text-soft">
-                Each UTC day becomes one Merkle root in HolldoraLedger, with the snapshot block and the file hash. Revisions are kept, never overwritten.
+                Each counted day hashes to one Merkle root. HolldoraLedger takes that root with the snapshot block and the file hash, and keeps revisions instead of overwriting them.
               </p>
               <div className="mt-4 flex gap-3">
                 <Link href="/day" className="hd-btn-out">
@@ -179,7 +179,7 @@ export default function Home() {
         <div className="hd-wrap">
           <h2 className="hd-h2 hd-reveal text-center">How a day is counted</h2>
           <p className="hd-p hd-reveal mx-auto mt-4 max-w-[780px] text-center text-soft">
-            Five steps, run on the real chain once a day after midnight UTC. The same steps are in the open keeper script, so anyone can rerun them and get
+            Five steps, run on data from the real chain, for the last block of a UTC day. The same steps are in the open keeper script, so anyone can rerun them and get
             the same root. <Link className="hd-link" href="/method">Read the method</Link>.
           </p>
           <div className="mt-10">

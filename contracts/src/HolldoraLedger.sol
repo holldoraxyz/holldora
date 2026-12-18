@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
+/// @dev Arbitrum Nitro precompile at 0x64. On Robinhood Chain `block.number` is the parent chain's (Ethereum's) block number;
+///      arbBlockNumber() is the Robinhood Chain block number, the one every snapshot and listing here refers to.
+interface IArbSysLike {
+    function arbBlockNumber() external view returns (uint256);
+}
+
 interface IStockFactory {
     function tokenAddress(bytes32 uid) external view returns (address);
 }
@@ -38,6 +44,8 @@ contract HolldoraLedger {
     /// Largest tree accepted: 2^24 leaves (far above all holders of all stock tokens today).
     uint256 public constant MAX_DEPTH = 24;
     address internal constant MAX_ADDR = address(type(uint160).max);
+    /// Arbitrum Nitro ArbSys precompile.
+    address public constant ARBSYS = 0x0000000000000000000000000000000000000064;
 
     // ---------------------------------------------------------------- immutables
     address public immutable publisher;
@@ -80,7 +88,7 @@ contract HolldoraLedger {
     uint32 public latestDay;
     uint32 public publishedDays;
 
-    /// Official stock tokens, in listing order; listedAt is the block of listing (monotonic).
+    /// Official stock tokens, in listing order; listedAt is the Robinhood Chain block of listing (monotonic).
     address[] public stocks;
     mapping(address token => uint64 blockNumber) public listedAt;
     uint64[] internal _listedBlocks;
@@ -167,8 +175,9 @@ contract HolldoraLedger {
         (bool okAddr, bytes32 named) =
             _readWord(address(factory), abi.encodeCall(IStockFactory.tokenAddress, (uid)));
         if (!okAddr || address(uint160(uint256(named))) != token || uint256(named) >> 160 != 0) revert NotOfficial();
-        listedAt[token] = uint64(block.number);
-        _listedBlocks.push(uint64(block.number));
+        uint64 at = uint64(chainBlock());
+        listedAt[token] = at;
+        _listedBlocks.push(at);
         stocks.push(token);
         emit StockListed(token, uid, stocks.length - 1);
     }
@@ -191,6 +200,11 @@ contract HolldoraLedger {
         }
         if (size != 32) return (false, bytes32(0));
         return (true, word);
+    }
+
+    /// The current Robinhood Chain block. A plain call: if it fails, the whole transaction reverts and nothing is written.
+    function chainBlock() public view returns (uint256) {
+        return IArbSysLike(ARBSYS).arbBlockNumber();
     }
 
     function stockCount() external view returns (uint256) {
@@ -227,7 +241,7 @@ contract HolldoraLedger {
     ) external {
         if (msg.sender != publisher) revert NotPublisher();
         if (block.timestamp < (uint256(day) + 1) * DAY) revert DayNotOver();
-        if (snapshotBlock == 0 || snapshotBlock >= block.number) revert BadSnapshot();
+        if (snapshotBlock == 0 || snapshotBlock >= chainBlock()) revert BadSnapshot();
         if (root == bytes32(0) || fileHash == bytes32(0)) revert BadCounts();
         // head + tail + two sentinels per token + holders
         if (uint256(leafCount) != 2 + 2 * uint256(tokenCount) + uint256(holderTotal)) revert BadCounts();

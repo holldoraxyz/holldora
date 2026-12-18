@@ -10,7 +10,7 @@ const CA: string = "TBA";
  * instead of redirecting to a domain that does not serve the site.
  * 14 Dec 2026: holldora.xyz answers NXDOMAIN (not registered yet), so false. The lead flips it once the host serves the site.
  */
-export const DOMAIN_LIVE = false;
+export const DOMAIN_LIVE = true;
 
 export const isAddress = (v: string): v is `0x${string}` => /^0x[0-9a-fA-F]{40}$/.test(v);
 
@@ -22,7 +22,7 @@ const SLUG = "holldora";
 const TICKER = "HOLLDORA";
 const DOMAIN = "holldora.xyz";
 /** X account of the project. Empty (the order gave only https://x.com/ on 14 Dec 2026) hides X links, twitter:site and sameAs. */
-const X_HANDLE: string = "";
+const X_HANDLE: string = "holldora_xyz";
 
 export const BRAND = {
   name: NAME,
@@ -36,15 +36,15 @@ export const BRAND = {
   tokenName: "HOLLDORA",
   slogan:
     "How many wallets actually hold each stock token on Robinhood Chain, and how concentrated are they?",
-  tagline: "HOLLDORA counts every holder, every day, from transfer events.",
+  tagline: "HOLLDORA counts them from Transfer events, for the tokens whose full history has been read.",
   category: "Holder census of stock tokens",
   chainName: "Robinhood Chain",
-  description: `${NAME} is a daily holder census of the official stock tokens on Robinhood Chain. For each token it rebuilds every balance from Transfer events, counts holders (addresses with a balance), shows how much the 10 largest hold and how much sits in pools, lending contracts or other contracts, and how that changes day to day. Each day's list is committed as one Merkle root in the HolldoraLedger contract, where anyone can prove a fault or record a challenge. Data, not advice; one person can control many addresses.`,
+  description: `${NAME} is a holder census of official stock tokens on Robinhood Chain. For each token whose full history has been read, it rebuilds every balance from Transfer events, counts holders (addresses with a balance), shows how much the 10 largest hold and how much sits in pools, lending contracts or other contracts, and how that changes day to day. Each counted day hashes to one Merkle root; once it is published in the HolldoraLedger contract, anyone can prove a fault or record a challenge there. Data, not advice; one person can control many addresses.`,
   x: X_HANDLE ? `https://x.com/${X_HANDLE}` : "",
   hasX: X_HANDLE.length > 0,
   xHandle: X_HANDLE ? `@${X_HANDLE}` : "",
-  /** Public source repository. Empty (none yet on 14 Dec 2026) hides the footer link, sameAs, llms.txt and /api/proof source. */
-  github: "" as string,
+  /** Public source repository (footer link, sameAs, llms.txt source line). An empty value hides all of them. */
+  github: "https://github.com/holldoraxyz/holldora" as string,
   /** Fallback address for private security reports. */
   securityEmail: `security@${DOMAIN}`,
   ca: CA,

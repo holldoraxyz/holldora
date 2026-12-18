@@ -12,7 +12,7 @@ export function SiteFooter() {
       title: "Product",
       links: [
         { href: "/board", label: "Census board" },
-        { href: "/stock/TSLA", label: "Stock pages" },
+        { href: "/stock/UBER", label: "Stock pages" },
         { href: "/day", label: "Day ledger" },
         { href: "/#check", label: "Check 5 holders" },
       ],

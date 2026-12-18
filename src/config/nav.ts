@@ -1,6 +1,6 @@
 export const NAV = [
   { href: "/board", label: "Board" },
-  { href: "/stock/TSLA", label: "Stocks", match: "/stock" },
+  { href: "/stock/UBER", label: "Stocks", match: "/stock" },
   { href: "/day", label: "Day ledger", match: "/day" },
   { href: "/method", label: "Method" },
   { href: "/evidence", label: "Evidence" },

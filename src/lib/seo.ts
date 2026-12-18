@@ -3,7 +3,7 @@ import { BRAND, CHAIN, DOMAIN_LIVE, hasGithub } from "@/config/brand";
 import { ledgerSentence } from "@/config/contracts";
 
 /** Share image version: bump when src/app/opengraph-image.jpg changes. */
-export const OG_V = "2b37161d";
+export const OG_V = "f6128c1b";
 export const OG_ALT = `${BRAND.name}: a daily holder census of every official stock token on ${CHAIN.name}, counted from Transfer events.`;
 
 export const HOME_TITLE = `${BRAND.name} | Who holds the stock tokens on ${CHAIN.name}`;

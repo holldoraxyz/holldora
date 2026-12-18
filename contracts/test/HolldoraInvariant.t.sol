@@ -3,7 +3,7 @@ pragma solidity 0.8.30;
 
 import {Test} from "forge-std/Test.sol";
 import {HolldoraLedger, IStockFactory} from "../src/HolldoraLedger.sol";
-import {MockStock, MockFactory, Tree} from "./Helpers.sol";
+import {MockStock, MockFactory, MockArbSys, Tree} from "./Helpers.sol";
 
 /// Drives the ledger with an honest publisher and arbitrary outsiders. Ghost state mirrors what must hold.
 contract Handler is Test {
@@ -133,6 +133,7 @@ contract HolldoraInvariantTest is Test {
     Handler handler;
 
     function setUp() public {
+        vm.etch(address(0x64), address(new MockArbSys()).code);
         MockFactory f = new MockFactory();
         MockStock[] memory p = new MockStock[](5);
         for (uint256 i = 0; i < 5; i++) {

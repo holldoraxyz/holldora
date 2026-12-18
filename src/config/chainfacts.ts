@@ -31,3 +31,6 @@ export const KINDS = {
   contract: { label: "Other contract", note: "any other contract: vaults, routers, smart wallets, multisigs" },
 } as const;
 export type Kind = keyof typeof KINDS;
+
+/** Holder-kind colors. Kept out of client components: a server page importing a plain value from one gets undefined. */
+export const KIND_COLOR: Record<Kind, string> = { wallet: "#ccff00", pool: "#5cf2a6", lending: "#1fb5a0", contract: "#93a64a" };

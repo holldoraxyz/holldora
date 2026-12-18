@@ -39,6 +39,8 @@ const wait = async (hash, label) => {
 const deploy = async (i, a, args, label) => (await wait(await w[i].deployContract({ abi: a.abi, bytecode: a.bytecode.object, args }), label)).contractAddress;
 const write = async (i, address, abi, functionName, args, label) => wait(await w[i].writeContract({ address, abi, functionName, args }), label);
 
+// anvil has no ArbSys precompile: a stand-in answers arbBlockNumber() with the local block number.
+await raw("anvil_setCode", ["0x0000000000000000000000000000000000000064", art("Helpers.sol", "MockArbSys").deployedBytecode.object]);
 const factory = await deploy(0, factoryArt, [], "deploy MockFactory");
 const SYMS = ["LSA", "LSB", "LSC"];
 const stocks = [];

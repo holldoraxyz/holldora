@@ -1,12 +1,12 @@
 # HOLLDORA
 
-HOLLDORA is a daily holder census of the official stock tokens on Robinhood Chain. Explorers show a holder count for one
-token at the current block, mixed with look-alike tokens and without saying who those holders are. HOLLDORA rebuilds every
-balance of every official stock token from its Transfer events, counts the addresses holding it at the last block of each
-UTC day, splits the supply between wallets, pools, lending and other contracts, and commits each day as one Merkle root
-that anyone can check against the chain.
+HOLLDORA is a holder census of official stock tokens on Robinhood Chain. Explorers show a holder count for one
+token at the current block, mixed with look-alike tokens and without saying who those holders are. For each official stock token whose full
+Transfer history it has read, HOLLDORA rebuilds the balances, counts the addresses holding it at the last block of a UTC
+day, splits the supply between wallets, pools, lending and other contracts, and hashes the day into one Merkle root. The
+`HolldoraLedger` contract takes those roots; no day has been published on it yet.
 
-How many wallets actually hold each stock token on Robinhood Chain, and how concentrated are they? HOLLDORA counts every holder, every day, from transfer events.
+How many wallets actually hold each stock token on Robinhood Chain, and how concentrated are they? HOLLDORA counts them from Transfer events, and the board says how many of the official tokens are covered.
 
 ## Read this before anything else
 
@@ -18,9 +18,9 @@ This repository is the working code behind https://holldora.xyz.
   keeper scripts in `keeper/`.
 - **Coverage is stated, not assumed:** a token whose full Transfer history has not been read yet is left out of a day
   instead of being counted partly; the board says how many of the official tokens are in.
-- **The contract is written and tested, not deployed yet.** `HolldoraLedger` stores one root per day with the snapshot block
+- **The contract is deployed; no day is published on it yet.** `HolldoraLedger` stores one root per day with the snapshot block
   and the file hash, judges four structure faults on chain and records balance, missing-holder and missing-token claims.
-  Until it is deployed, roots are checked against the day files only.
+  Until a day is published there, its root is checked against the day file only.
 - **Planned, not built:** the keeper publishing every day on chain from a server; every official token in every day.
   **Concept:** paid holder exports and an API in $HOLLDORA.
 - **What nothing here claims:** a holder is an address, not a person; a count, a low concentration or a matching check is
@@ -66,19 +66,22 @@ The fork tests run against the real chain when `FORK_RPC` points at a Robinhood 
 Checked on 14 December 2026 on this snapshot:
 
 - `npm run typecheck`: clean. `npm test`: 46 tests, 46 passed (including self-transfer, mint, burn and rebase cases).
-- `forge test`: 33 unit and hostile tests plus 4 invariants passed (512 fuzz runs per fuzz test, 64 invariant runs); the 3 fork tests are skipped
-  without `FORK_RPC`. With `FORK_RPC` set (forked from the current Robinhood Chain head): 3 of 3 passed; the real TSLA and AAPL
+- `forge test` (18 December 2026): 36 unit and hostile tests plus 4 invariants passed (512 fuzz runs per fuzz test, 64 invariant
+  runs); the 3 fork tests are skipped without `FORK_RPC`. On 14 December, with `FORK_RPC` set (forked from the current Robinhood Chain head): 3 of 3 passed; the real TSLA and AAPL
   tokens list, a look-alike with TSLA's uid is refused, and listing with too little gas reverts instead of recording
   "not official" at every gas limit from 30,000 to 200,000.
 - Local end-to-end run (anvil, chain id 4663, injected test wallets, real browser): 58 of 58 checks passed, including a
   day file with one altered balance found by the five-holder check and recorded once as a claim on chain.
-- Measured gas: deploying HolldoraLedger 2,126,231; `listStock` 138,186 for the first real token and 58,536 after
-  (fork); `publishDay` about 135,000 to 147,000 and a balance claim 86,999 (local chain).
+- Block numbers: snapshots and listings use Robinhood Chain's own block number, read from the ArbSys precompile, because
+  `block.number` there answers Ethereum's. On 18 December a deploy, a listing of TSLA and a publication with a current block
+  were simulated on the chain's own node (`eth_simulateV1`, nothing sent): all three succeeded.
+- Measured gas: deploying HolldoraLedger 2,166,246; `listStock` 160,245 for the first real token (simulated);
+  `publishDay` about 135,000 to 148,000 and a balance claim 86,999 (local chain).
 - Census data in `data/census/`: seven UTC days (6 to 12 December 2026) built from the chain for the 8 of 211 official
   stock tokens whose full Transfer history had been read (769 holder positions on 12 December). The other tokens are
   left out, not counted in part. Two runs of the five-holder check against the real chain: 10 of 10 balances matched.
-- Not run for this snapshot: the contract is not deployed on mainnet, so `verify-deployment` has run only against the
-  local chain.
+- 18 Dec 2026 (UTC), from a clean copy of this repository after `npm ci`: `npm run typecheck` exit 0; `npm test` 46 pass / 0 fail; `npm run build` exit 0; `forge test --no-match-contract Fork` 40 passed; `verify-deployment` passed every check against the deployed contract on Robinhood Chain. Not run for this
+  snapshot: a publication of a day there.
 
 ## Look at the site
 
@@ -96,7 +99,7 @@ configured; browser wallets still work. If no day file has been built, every dat
 
 | Contract | Address | Explorer |
 |---|---|---|
-| HolldoraLedger | not deployed yet | — |
+| HolldoraLedger | `0xaa38827dc06af73306bb008fd23ae26ea6c2f42b` | [Blockscout](https://robinhoodchain.blockscout.com/address/0xaa38827dc06af73306bb008fd23ae26ea6c2f42b) |
 
 `HolldoraLedger` records, per UTC day, the Merkle root of the sorted list `(token, holder, balance)`, the snapshot block, the
 counts and the sha256 of the day file. One publisher address, fixed at deploy, can publish a day once the day is over and

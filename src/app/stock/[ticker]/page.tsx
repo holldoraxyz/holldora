@@ -7,7 +7,8 @@ import { amount, bubblesOf, dateOf, pct, shortName } from "@/lib/census";
 import { getIndex, latestDay } from "@/lib/server/census";
 import { pageMeta } from "@/lib/seo";
 import { PageHead } from "@/components/site/PageHead";
-import { BubbleMap, KIND_COLOR } from "@/components/map/BubbleMap";
+import { BubbleMap } from "@/components/map/BubbleMap";
+import { KIND_COLOR } from "@/config/chainfacts";
 import { CheckFive } from "@/components/census/CheckFive";
 import { Spark } from "@/components/census/Spark";
 

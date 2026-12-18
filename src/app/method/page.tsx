@@ -6,7 +6,7 @@ import { PageHead } from "@/components/site/PageHead";
 export const metadata = pageMeta({
   path: "/method",
   title: "Method: how HOLLDORA counts stock token holders | HOLLDORA",
-  description: "How the daily census of Robinhood Chain stock token holders is built: official tokens, Transfer replay, snapshot block, holder kinds, the Merkle tree, faults and claims, and the limits of counting addresses.",
+  description: "How the census of Robinhood Chain stock token holders is built: official tokens, Transfer replay, snapshot block, holder kinds, the Merkle tree, faults and claims, and the limits of counting addresses.",
 });
 
 export default function MethodPage() {

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BubbleMap, KIND_COLOR, type Bubble } from "@/components/map/BubbleMap";
+import { BubbleMap, type Bubble } from "@/components/map/BubbleMap";
+import { KIND_COLOR } from "@/config/chainfacts";
 import { KINDS, type Kind } from "@/config/chainfacts";
 
 /*

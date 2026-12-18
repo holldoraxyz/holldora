@@ -16,7 +16,7 @@ export default function DayIndex() {
   const days = [...(getIndex()?.days ?? [])].reverse();
   return (
     <>
-      <PageHead kicker="Day ledger" title="One root per day">
+      <PageHead kicker="Day ledger" title="One root per counted day">
         Each UTC day is counted at its last block. {ledgerSentence()}
       </PageHead>
       <section className="hd-section">

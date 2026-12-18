@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Kind } from "@/config/chainfacts";
+import { KIND_COLOR, type Kind } from "@/config/chainfacts";
 
 /*
  * Holder bubble map on a 2D canvas. Bubble area = share of the token held; colour = holder kind. Bubbles grow in by rank,
@@ -10,7 +10,6 @@ import type { Kind } from "@/config/chainfacts";
  */
 export type Bubble = { id: string; share: number; kind: Kind; label?: string | null; rank: number; amount?: string };
 
-export const KIND_COLOR: Record<Kind, string> = { wallet: "#ccff00", pool: "#5cf2a6", lending: "#1fb5a0", contract: "#93a64a" };
 
 type Placed = Bubble & { x: number; y: number; r: number; seed: number };
 

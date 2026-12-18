@@ -3,7 +3,7 @@ pragma solidity 0.8.30;
 
 import {Test, console2} from "forge-std/Test.sol";
 import {HolldoraLedger, IStockFactory} from "../src/HolldoraLedger.sol";
-import {MockStock} from "./Helpers.sol";
+import {MockStock, MockArbSys} from "./Helpers.sol";
 
 /// Runs against a fork of Robinhood Chain (FORK_RPC, e.g. scripts/rpc-relay.mjs). Skipped without it.
 /// forge test --match-contract HolldoraFork --evm-version cancun
@@ -20,6 +20,7 @@ contract HolldoraForkTest is Test {
         if (bytes(url).length == 0) return;
         vm.createSelectFork(url);
         forked = true;
+        vm.etch(address(0x64), address(new MockArbSys()).code);
         uint256 g = gasleft();
         ledger = new HolldoraLedger(address(0xBEEF), IStockFactory(FACTORY), CODEHASH);
         console2.log("deploy gas (in-test, excludes the 21000 base and calldata)", g - gasleft());

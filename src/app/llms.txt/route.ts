@@ -22,7 +22,7 @@ ${ledgerSentence()}
 
 ## Pages
 - ${BRAND.url}/board: holders, change, top-10 share, pool and lending share per stock token
-- ${BRAND.url}/stock/TSLA: one token (bubble map, kinds, series, largest holders)
+- ${BRAND.url}/stock/UBER: one token (bubble map, kinds, series, largest holders)
 - ${BRAND.url}/day: every census day with root and file hash
 - ${BRAND.url}/method: how the census is built, faults, claims, limits
 - ${BRAND.url}/evidence: contract, roles, data sources, team transactions

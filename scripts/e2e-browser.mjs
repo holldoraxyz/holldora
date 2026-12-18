@@ -181,7 +181,7 @@ const firstDay = E.days[0];
   await ctx.close();
 }
 
-// 4. stock page, board, relay rules, deploy tool
+// 4. stock page, board, relay rules, no deploy page
 {
   const { ctx, page } = await actor();
   await page.goto(`${BASE}/stock/LSA`);
@@ -190,14 +190,7 @@ const firstDay = E.days[0];
   ok("board lists the three tokens", (await page.locator("[data-testid=board-table] tbody tr").count()) === 3);
   const refused = await page.evaluate(async () => (await fetch("/api/rpc", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getLogs", params: [{ address: "0x000000000000000000000000000000000000dead", fromBlock: "0x0", toBlock: "0x1" }] }) })).status);
   ok("relay refuses a log query outside the holder check", refused === 400);
-  // the deploy tool passes Robinhood's mainnet factory address; on anvil a stand-in factory's code is placed there first
-  await rpc("anvil_setCode", ["0x4783c67b63de2b358ac5951a7d41f47a38f3c046", await rpc("eth_getCode", [E.factory, "latest"])]);
-  await page.goto(`${BASE}/deploy`);
-  await connect(page);
-  await page.fill("input[placeholder^='0x']", WALLET);
-  await page.locator("[data-testid=deploy-send]").click();
-  await page.waitForSelector("[data-testid=deploy-done]", { timeout: 60000 });
-  ok("local deploy tool deploys HolldoraLedger", (await page.locator("[data-testid=deploy-done]").textContent()).includes("Deployed at"));
+  ok("/deploy is a 404", (await page.goto(`${BASE}/deploy`)).status() === 404);
   await ctx.close();
 }
 

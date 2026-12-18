@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-// Brand art drawn here (no third-party art): the bubble mark, the favicon set, the hero beams and the share image. The
-// owner's own logo replaces the mark later (do not rerun this script after that: it would overwrite those files).
-//   node scripts/make-assets.mjs
+// The hero beams and the share image are drawn here; the mark, logo tile, banner and icons come from the owner's files.
+//   node scripts/make-assets.mjs [--from "<folder with HOLLDORA.png, HOLLDORA.jpg, HOLLDORA_BANNER.jpg>"]
 import sharp from "sharp";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -12,36 +11,44 @@ const p = (x) => fileURLToPath(new URL(x, root));
 mkdirSync(p("public/brand"), { recursive: true });
 mkdirSync(p("public/art"), { recursive: true });
 
-// The mark: three holder bubbles of falling size (same drawing as src/components/site/Mark.tsx).
-const bubbles = `<defs>
-  <linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ccff00"/><stop offset="1" stop-color="#5cf2a6"/></linearGradient>
-  <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5cf2a6"/><stop offset="1" stop-color="#00a57f"/></linearGradient>
-</defs>
-<circle cx="15" cy="20" r="14" fill="url(#a)"/><circle cx="35.5" cy="11" r="9" fill="url(#b)"/><circle cx="40" cy="28" r="5.5" fill="#ccff00" fill-opacity=".85"/>`;
-const mark = (bg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" width="512" height="512">
-  ${bg ? `<rect width="50" height="50" rx="11" fill="${bg}"/>` : ""}
-  <g transform="${bg ? "translate(5 10) scale(.8)" : "translate(0 7)"}">${bubbles}</g>
-</svg>`;
-await sharp(Buffer.from(mark())).resize(512, 512).webp({ quality: 95, alphaQuality: 100 }).toFile(p("public/brand/holldora-mark.webp"));
-const tile = Buffer.from(mark("#030603"));
-await sharp(tile).resize(512, 512).webp({ quality: 92 }).toFile(p("public/brand/holldora-logo.webp"));
-await sharp(tile).resize(512, 512).png().toFile(p("public/icon.png"));
-await sharp(tile).resize(192, 192).png().toFile(p("src/app/icon.png"));
-await sharp(tile).resize(180, 180).png().toFile(p("src/app/apple-icon.png"));
-
-// favicon.ico: one 48x48 RGBA PNG inside an ICO container.
-const png48 = await sharp(tile).resize(48, 48).ensureAlpha().png().toBuffer();
-const head = Buffer.alloc(22);
+// With --from "<folder>", the owner's originals (never edited) are converted into public/brand first.
+const fromIdx = process.argv.indexOf("--from");
+if (fromIdx > 0) {
+  const src = process.argv[fromIdx + 1];
+  await sharp(`${src}/HOLLDORA.png`).ensureAlpha().trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 1 }).resize({ height: 512 }).webp({ quality: 92, alphaQuality: 100 }).toFile(p("public/brand/holldora-mark.webp"));
+  await sharp(`${src}/HOLLDORA.jpg`).resize(1024, 1024).webp({ quality: 90 }).toFile(p("public/brand/holldora-logo.webp"));
+  await sharp(`${src}/HOLLDORA_BANNER.jpg`).resize(1500, 500).webp({ quality: 86 }).toFile(p("public/brand/holldora-banner.webp"));
+}
+// App icons and favicon from the owner's logo tile, cropped towards the mark so it still reads at 16 px.
+const logoTile = readFileSync(p("public/brand/holldora-logo.webp"));
+const tileSide = (await sharp(logoTile).metadata()).width;
+const crop = (keep) => {
+  const side = Math.round(tileSide * keep);
+  const off = Math.round((tileSide - side) / 2);
+  return sharp(logoTile).extract({ left: off, top: off, width: side, height: side });
+};
+await crop(0.8).resize(512, 512).png().toFile(p("public/icon.png"));
+await crop(0.8).resize(192, 192).png().toFile(p("src/app/icon.png"));
+await crop(0.8).resize(180, 180).png().toFile(p("src/app/apple-icon.png"));
+const sizes = [16, 32, 48];
+const icoSrc = await crop(0.72).png().toBuffer();
+const pngs = await Promise.all(sizes.map((s) => sharp(icoSrc).resize(s, s, { kernel: "lanczos3" }).ensureAlpha().png().toBuffer()));
+const head = Buffer.alloc(6 + 16 * sizes.length);
 head.writeUInt16LE(0, 0);
 head.writeUInt16LE(1, 2);
-head.writeUInt16LE(1, 4);
-head.writeUInt8(48, 6);
-head.writeUInt8(48, 7);
-head.writeUInt16LE(1, 10);
-head.writeUInt16LE(32, 12);
-head.writeUInt32LE(png48.length, 14);
-head.writeUInt32LE(22, 18);
-writeFileSync(p("src/app/favicon.ico"), Buffer.concat([head, png48]));
+head.writeUInt16LE(sizes.length, 4);
+let offset = head.length;
+sizes.forEach((s, i) => {
+  const o = 6 + 16 * i;
+  head.writeUInt8(s, o);
+  head.writeUInt8(s, o + 1);
+  head.writeUInt16LE(1, o + 4);
+  head.writeUInt16LE(32, o + 6);
+  head.writeUInt32LE(pngs[i].length, o + 8);
+  head.writeUInt32LE(offset, o + 12);
+  offset += pngs[i].length;
+});
+writeFileSync(p("src/app/favicon.ico"), Buffer.concat([head, ...pngs]));
 
 // Hero beams: two sheets of light fanning up from below the centre (lime and mint edges, dark core), blurred, behind the
 // hero (fades in by CSS).
@@ -96,14 +103,14 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <rect width="1200" height="630" fill="url(#g)"/>
   <defs><radialGradient id="g" cx="78%" cy="40%" r="60%"><stop offset="0" stop-color="#0b6b3a" stop-opacity=".55"/><stop offset="1" stop-color="#030603" stop-opacity="0"/></radialGradient></defs>
   ${cluster}
-  <g transform="translate(80 92) scale(1.6)">${bubbles}</g>
   <text x="175" y="132" font-family="${sans}" font-size="44" font-weight="700" fill="#ffffff">holldora</text>
   <text x="80" y="290" font-family="${sans}" font-size="48" font-weight="700" fill="#ffffff">Who holds the stock</text>
   <text x="80" y="352" font-family="${sans}" font-size="48" font-weight="700" fill="#ffffff">tokens on Robinhood Chain?</text>
   <text x="80" y="430" font-family="${sans}" font-size="25" fill="#d6dccf">Every holder, every day, from transfer events.</text>
   <text x="80" y="548" font-family="Menlo, monospace" font-size="21" fill="#ccff00">holders · top 10 · pools · lending · one root per day</text>
 </svg>`;
-await sharp(Buffer.from(og)).jpeg({ quality: 88 }).toFile(p("src/app/opengraph-image.jpg"));
+const ogMark = await sharp(p("public/brand/holldora-mark.webp")).resize(76, 76, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+await sharp(Buffer.from(og)).composite([{ input: ogMark, left: 80, top: 79 }]).jpeg({ quality: 88 }).toFile(p("src/app/opengraph-image.jpg"));
 const sha8 = createHash("sha256").update(readFileSync(p("src/app/opengraph-image.jpg"))).digest("hex").slice(0, 8);
 const seo = p("src/lib/seo.ts");
 writeFileSync(seo, readFileSync(seo, "utf8").replace(/OG_V = "[0-9a-f]{8}"/, `OG_V = "${sha8}"`));

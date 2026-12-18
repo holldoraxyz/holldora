@@ -3,6 +3,19 @@ pragma solidity 0.8.30;
 
 import {HolldoraLedger, IStockFactory} from "../src/HolldoraLedger.sol";
 
+/// Stands in for the ArbSys precompile at 0x64. Answers the value set with setHead, or block.number when none is set.
+contract MockArbSys {
+    uint256 public head;
+
+    function setHead(uint256 h) external {
+        head = h;
+    }
+
+    function arbBlockNumber() external view returns (uint256) {
+        return head == 0 ? block.number : head;
+    }
+}
+
 /// Stands in for a stock token: answers uid() like the beacon proxy does. All instances share one code hash.
 contract MockStock {
     bytes32 public uid;

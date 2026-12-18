@@ -3,7 +3,7 @@ pragma solidity 0.8.30;
 
 import {Test} from "forge-std/Test.sol";
 import {HolldoraLedger, IStockFactory} from "../src/HolldoraLedger.sol";
-import {MockStock, MockFactory, SlowFactory, GasBurnerStock, Tree} from "./Helpers.sol";
+import {MockStock, MockFactory, MockArbSys, SlowFactory, GasBurnerStock, Tree} from "./Helpers.sol";
 
 contract Base is Test {
     HolldoraLedger ledger;
@@ -17,6 +17,7 @@ contract Base is Test {
     uint32 constant D = 20_400; // a UTC day number
 
     function setUp() public virtual {
+        vm.etch(address(0x64), address(new MockArbSys()).code);
         factory = new MockFactory();
         a = new MockStock(bytes32(uint256(0xa)));
         b = new MockStock(bytes32(uint256(0xb)));
@@ -623,5 +624,35 @@ contract HolldoraLedgerTest is Base {
         HolldoraLedger.Leaf[] memory leaves = census(toks, hs, bs);
         assertEq(Tree.root(Tree.layers(leaves)), 0x0af4926d18e6adfc1364f6a5227972a5fa1217e0d019c6e6d21db43d6c93505a);
         assertEq(ledger.leafHash(leaves[3]), 0xab51b87b4a128cf6dc848c2342c2266b4ec62c71a1780d3273dac9a2e61edfd7);
+    }
+
+    // ---- block numbers: on Robinhood Chain block.number is Ethereum's block, far below the chain's own
+    function test_blocks_areRobinhoodChainBlocks() public {
+        vm.roll(26_656_334); // what block.number answers on the live chain
+        MockArbSys(address(0x64)).setHead(141_020_092);
+        assertEq(ledger.chainBlock(), 141_020_092);
+        listAB();
+        assertEq(ledger.listedAt(address(a)), 141_020_092);
+        assertEq(ledger.listedBefore(141_020_091), 0);
+        MockArbSys(address(0x64)).setHead(141_020_200);
+        (HolldoraLedger.Leaf[] memory leaves,,) = standard();
+        publish(D, 141_020_199, leaves, 2);
+        (, HolldoraLedger.Version memory v) = ledger.latest(D);
+        assertEq(v.snapshotBlock, 141_020_199);
+    }
+
+    function test_blocks_snapshotMustBeBehindTheChainHead() public {
+        vm.roll(26_656_334);
+        MockArbSys(address(0x64)).setHead(141_020_200);
+        vm.prank(publisher);
+        vm.expectRevert(HolldoraLedger.BadSnapshot.selector);
+        ledger.publishDay(D, 141_020_200, bytes32(uint256(1)), 2, 0, 0, bytes32(uint256(1)));
+    }
+
+    function test_blocks_noAnswerWritesNothing() public {
+        vm.etch(address(0x64), "");
+        vm.expectRevert();
+        ledger.listStock(address(a));
+        assertEq(ledger.stockCount(), 0);
     }
 }

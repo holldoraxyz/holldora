@@ -16,7 +16,7 @@ const STAGES: { tag: string; chip: string; title: string; items: string[] }[] = 
       "Daily day files for the official stock tokens whose Transfer history has been read completely, built by the open keeper scripts",
       "Board, stock pages with bubble maps, day ledger, address lookup",
       "One-click check of five random holders in the browser, against the root and the chain",
-      "HolldoraLedger written and tested (unit, hostile, fuzz, invariant, fork); not deployed yet",
+      "HolldoraLedger tested (unit, hostile, fuzz, invariant, fork), deployed on Robinhood Chain and verified on the explorer",
     ],
   },
   {
@@ -24,7 +24,7 @@ const STAGES: { tag: string; chip: string; title: string; items: string[] }[] = 
     chip: "amber",
     title: "Stage 2: on chain every day",
     items: [
-      "Deploy HolldoraLedger, list every official stock, publish at least seven daily roots, record one test challenge",
+      "List every official stock, publish at least seven daily roots, record one test challenge",
       "The keeper runs on a server after each UTC midnight and publishes the root",
       "Every official stock token in every day (full history read)",
     ],

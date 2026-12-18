@@ -9,7 +9,7 @@ import { ledgerLive } from "@/config/contracts";
 export const metadata = pageMeta({
   path: "/board",
   title: "Census board: holders of every Robinhood Chain stock token | HOLLDORA",
-  description: "Holder count, daily and weekly change, top-10 share and the share held by pools and lending for every official stock token on Robinhood Chain, from the latest census day.",
+  description: "Holder count, daily and weekly change, top-10 share and the share held by pools and lending for the official stock tokens counted so far on Robinhood Chain, from the latest census day.",
 });
 
 export default function BoardPage() {
@@ -17,7 +17,7 @@ export default function BoardPage() {
   const idx = getIndex();
   return (
     <>
-      <PageHead kicker="Census board" title="Holders of every stock token">
+      <PageHead kicker="Census board" title="Holders of the stock tokens counted so far">
         {day ? (
           <>
             Day {day.date} (UTC), counted at block {day.snapshotBlock.toLocaleString("en-US")}: {day.holderTotal.toLocaleString("en-US")} holder positions across {day.tokenCount} tokens.
