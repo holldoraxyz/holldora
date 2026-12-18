@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND } from "@/config/brand";
+import { BRAND, TOKEN } from "@/config/brand";
 import { ledgerLive } from "@/config/contracts";
 import { STOCKS } from "@/config/stocks.generated";
 import { board, getIndex } from "@/lib/server/census";
@@ -263,7 +263,7 @@ export default function Home() {
               { q: "Who publishes the roots?", a: `One publisher wallet run by the ${BRAND.name} team, fixed in the contract at deploy. It can publish a day and revise it for seven days; every version stays readable. It cannot change anything else, and the contract holds no funds.` },
               { q: "What if a number is wrong?", a: "Anyone can prove a broken tree on chain (wrong order, zero balance, wrong count, missing head or tail) and the day is marked faulty. A balance or a missing holder that disagrees with the chain is recorded on chain as a claim with your proof, and the publisher answers with a revision." },
               { q: "Is this advice?", a: "No. It is data about addresses and balances. Wide holding or a high pool share says nothing about the price, and a clean count is not a safety guarantee." },
-              { q: `What is ${BRAND.symbol}?`, a: <p>The {BRAND.symbol} token is not launched. Paid exports and an API in {BRAND.symbol} are a concept, described on <Link className="hd-link" href="/token">the token page</Link>. The board stays free.</p> },
+              { q: `What is ${BRAND.symbol}?`, a: <p>{TOKEN.isLive ? `${BRAND.symbol} is the HOLLDORA token on Robinhood Chain.` : `The ${BRAND.symbol} token is not launched.`} Paid exports and an API in {BRAND.symbol} are a concept, described on <Link className="hd-link" href="/token">the token page</Link>. The board stays free.</p> },
             ]}
           />
         </div>

@@ -19,7 +19,7 @@ export default function TokenPage() {
       </PageHead>
       <section className="hd-section">
         <div className="hd-wrap grid max-w-[900px] grid-cols-1 gap-8">
-          <div className="max-w-[560px]">
+          <div className="max-w-[640px]">
             <CaPill testid="token-ca" />
           </div>
           {TOKEN.isLive ? (

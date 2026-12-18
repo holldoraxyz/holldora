@@ -145,7 +145,7 @@ The site offers to add it when you connect.
 
 ## Token
 
-$HOLLDORA is the HOLLDORA token on Robinhood Chain. Contract address: announced on https://holldora.xyz at launch. It has no
+$HOLLDORA is the HOLLDORA token on Robinhood Chain. Contract address: `0xdB5EC4216233cE48AdcC3B108bb3353C83c17961` (also on https://holldora.xyz/token). Any other address is not ours. It has no
 promised value. Token features (historical holder exports and an API paid in $HOLLDORA, the board staying free) are a
 Concept and are not built.
 
